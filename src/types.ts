@@ -7,13 +7,28 @@ export type ComponentKind =
   | "solar"
   | "heat_pump"
   | "boiler"
+  | "oil_boiler"
+  | "gas_boiler"
+  | "pellet_boiler"
+  | "log_boiler"
   | "radiator"
+  | "underfloor"
   | "manifold"
+  | "hydraulic_separator"
+  | "freshwater_station"
+  | "chimney"
   | "pump"
   | "valve"
   | "block"
   | "label";
-export type PresetId = "heat_pump_hybrid" | "buffer_core" | "custom";
+export type PresetId =
+  | "heat_pump_hybrid"
+  | "buffer_core"
+  | "oil_boiler_classic"
+  | "gas_condensing"
+  | "pellet_buffer"
+  | "logwood_pellet_hybrid"
+  | "custom";
 
 export interface LovelaceCardConfig {
   type: string;
@@ -45,6 +60,10 @@ export interface EntityBindingConfig {
   precision?: number;
   thresholds?: BindingThresholds;
   unavailable_label?: string;
+}
+
+export interface ComponentMetricConfig extends EntityBindingConfig {
+  label: string;
 }
 
 export interface FlowBindingConfig {
@@ -88,6 +107,7 @@ export interface ComponentConfig {
   subtitle?: string;
   accent?: MediaTone;
   state_entity?: string;
+  metrics?: ComponentMetricConfig[];
   primary?: EntityBindingConfig;
   secondary?: EntityBindingConfig;
   tertiary?: EntityBindingConfig;
@@ -171,6 +191,19 @@ export interface LocalizedStrings {
   editorTheme: string;
   editorAspectRatio: string;
   editorPreset: string;
+  editorComponents: string;
+  editorConnections: string;
+  editorMetrics: string;
+  editorAddComponent: string;
+  editorAddConnection: string;
+  editorAddMetric: string;
+  editorRemove: string;
+  editorKind: string;
+  editorAccent: string;
+  editorMedium: string;
+  editorPoints: string;
+  editorStateEntity: string;
+  editorAdvancedJson: string;
   editorSchema: string;
   editorSchemaHelp: string;
   editorLoadPreset: string;
@@ -186,6 +219,10 @@ export interface LocalizedStrings {
   editorLanguageGerman: string;
   presetHeatPumpHybrid: string;
   presetBufferCore: string;
+  presetOilBoilerClassic: string;
+  presetGasCondensing: string;
+  presetPelletBuffer: string;
+  presetLogwoodPelletHybrid: string;
   presetCustom: string;
 }
 

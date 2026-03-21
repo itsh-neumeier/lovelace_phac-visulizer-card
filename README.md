@@ -9,10 +9,13 @@ Production-ready HACS Lovelace custom card for visualizing SHK/HVAC system schem
 - Native Home Assistant Lovelace custom card built with Lit and TypeScript
 - HACS-ready repository structure with reproducible `dist/` build output
 - Animated hot, cold, mixed and auxiliary flow paths with efficient state-driven updates
-- Preset-based quick start plus fully custom JSON/YAML schema for components, connections, annotations and header badges
+- Preset-based quick start plus fully custom YAML schema for components, connections, annotations and header badges
+- Extended SHK component spectrum for heat pumps, oil boilers, gas boilers, pellet boilers, log boilers, underfloor heating, hydraulic separators, freshwater stations and chimney paths
+- Configurable storage metrics so tanks can show only the configured points, for example top and bottom or top, middle, bottom and charge %
 - Safe config validation in `setConfig()` and mirrored editor validation
+- Form-based editor for components, storage metrics and connections, with JSON kept as an advanced fallback
 - Responsive desktop, tablet and mobile rendering
-- Light and dark mode support with a distinctive process-diagram visual language
+- Light and dark mode support with stronger alignment to Home Assistant theme variables
 - Friendly handling for missing entities, `unknown` and `unavailable` states
 - English and German documentation
 
@@ -70,6 +73,24 @@ background_style: grid
 aspect_ratio: 4 / 3
 ```
 
+### Pellet + buffer layout
+
+```yaml
+type: custom:phac-visulizer-card
+title: Pellet plant
+preset: pellet_buffer
+theme_mode: auto
+```
+
+### Log wood + pellet hybrid
+
+```yaml
+type: custom:phac-visulizer-card
+title: Biomass hybrid plant
+preset: logwood_pellet_hybrid
+background_style: aurora
+```
+
 ### Custom schema
 
 ```yaml
@@ -86,16 +107,23 @@ components:
     width: 18
     height: 52
     accent: mixed
-    primary:
-      entity: sensor.buffer_top_temp
-      label: Top
-      precision: 1
-      unit: degC
-    secondary:
-      entity: sensor.buffer_bottom_temp
-      label: Bottom
-      precision: 1
-      unit: degC
+    metrics:
+      - entity: sensor.buffer_top_temp
+        label: Top
+        precision: 1
+        unit: degC
+      - entity: sensor.buffer_mid_temp
+        label: Middle
+        precision: 1
+        unit: degC
+      - entity: sensor.buffer_bottom_temp
+        label: Bottom
+        precision: 1
+        unit: degC
+      - entity: sensor.buffer_charge_level
+        label: Charge
+        precision: 0
+        unit: "%"
   - id: generator
     kind: block
     label: Heat source
@@ -150,38 +178,39 @@ annotations:
 
 ## Configuration reference
 
-| Option             | Type                                        | Default            | Description                                                                   |
-| ------------------ | ------------------------------------------- | ------------------ | ----------------------------------------------------------------------------- |
-| `title`            | string                                      | preset title       | Card heading                                                                  |
-| `subtitle`         | string                                      | preset subtitle    | Secondary heading                                                             |
-| `language`         | `system \| en \| de`                        | `system`           | UI language for built-in labels and errors                                    |
-| `theme_mode`       | `auto \| light \| dark`                     | `auto`             | Force light/dark rendering or follow system preference                        |
-| `background_style` | `aurora \| grid \| flat`                    | `aurora`           | Background treatment                                                          |
-| `aspect_ratio`     | string                                      | `16 / 9`           | CSS aspect ratio of the diagram surface                                       |
-| `min_card_height`  | number                                      | `420`              | Minimum rendered height in pixels                                             |
-| `show_legend`      | boolean                                     | `true`             | Show flow legend row                                                          |
-| `flow_animation`   | boolean                                     | `true`             | Enable animated pipe traces                                                   |
-| `preset`           | `heat_pump_hybrid \| buffer_core \| custom` | `heat_pump_hybrid` | Load a ready-made system layout or switch to custom schema                    |
-| `components`       | array                                       | preset/default     | Diagram nodes rendered as tanks, solar collectors, blocks, radiators and more |
-| `connections`      | array                                       | preset/default     | SVG pipe paths with optional live values and flow activation                  |
-| `annotations`      | array                                       | `[]`               | Free labels or additional sensor callouts                                     |
-| `header_badges`    | array                                       | preset/default     | Compact KPI badges shown in the header                                        |
+| Option             | Type                                                                                                                          | Default            | Description                                                                   |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------- | ------------------ | ----------------------------------------------------------------------------- |
+| `title`            | string                                                                                                                        | preset title       | Card heading                                                                  |
+| `subtitle`         | string                                                                                                                        | preset subtitle    | Secondary heading                                                             |
+| `language`         | `system \| en \| de`                                                                                                          | `system`           | UI language for built-in labels and errors                                    |
+| `theme_mode`       | `auto \| light \| dark`                                                                                                       | `auto`             | Force light/dark rendering or follow system preference                        |
+| `background_style` | `aurora \| grid \| flat`                                                                                                      | `aurora`           | Background treatment                                                          |
+| `aspect_ratio`     | string                                                                                                                        | `16 / 9`           | CSS aspect ratio of the diagram surface                                       |
+| `min_card_height`  | number                                                                                                                        | `420`              | Minimum rendered height in pixels                                             |
+| `show_legend`      | boolean                                                                                                                       | `true`             | Show flow legend row                                                          |
+| `flow_animation`   | boolean                                                                                                                       | `true`             | Enable animated pipe traces                                                   |
+| `preset`           | `heat_pump_hybrid \| buffer_core \| oil_boiler_classic \| gas_condensing \| pellet_buffer \| logwood_pellet_hybrid \| custom` | `heat_pump_hybrid` | Load a ready-made system layout or switch to custom schema                    |
+| `components`       | array                                                                                                                         | preset/default     | Diagram nodes rendered as tanks, solar collectors, blocks, radiators and more |
+| `connections`      | array                                                                                                                         | preset/default     | SVG pipe paths with optional live values and flow activation                  |
+| `annotations`      | array                                                                                                                         | `[]`               | Free labels or additional sensor callouts                                     |
+| `header_badges`    | array                                                                                                                         | preset/default     | Compact KPI badges shown in the header                                        |
 
 ### Component fields
 
-| Field                              | Type                                                                                              | Required | Description                                                 |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------- | -------- | ----------------------------------------------------------- |
-| `id`                               | string                                                                                            | yes      | Unique identifier                                           |
-| `kind`                             | `tank`, `solar`, `heat_pump`, `boiler`, `radiator`, `manifold`, `pump`, `valve`, `block`, `label` | yes      | Visual component type                                       |
-| `label`                            | string                                                                                            | yes      | Primary caption                                             |
-| `subtitle`                         | string                                                                                            | no       | Secondary caption                                           |
-| `x`, `y`, `width`, `height`        | number                                                                                            | yes      | Position and size in percentage of the 100x100 diagram grid |
-| `accent`                           | `hot \| cold \| mixed \| neutral`                                                                 | no       | Accent and fill tone                                        |
-| `state_entity`                     | string                                                                                            | no       | Entity used to mark a component as active                   |
-| `primary`, `secondary`, `tertiary` | object                                                                                            | no       | Entity bindings rendered inside the component               |
-| `rotation`                         | number                                                                                            | no       | Optional rotation in degrees                                |
+| Field                              | Type                                                                                                                                                                                                                               | Required | Description                                                 |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ----------------------------------------------------------- |
+| `id`                               | string                                                                                                                                                                                                                             | yes      | Unique identifier                                           |
+| `kind`                             | `tank`, `solar`, `heat_pump`, `boiler`, `oil_boiler`, `gas_boiler`, `pellet_boiler`, `log_boiler`, `radiator`, `underfloor`, `manifold`, `hydraulic_separator`, `freshwater_station`, `chimney`, `pump`, `valve`, `block`, `label` | yes      | Visual component type                                       |
+| `label`                            | string                                                                                                                                                                                                                             | yes      | Primary caption                                             |
+| `subtitle`                         | string                                                                                                                                                                                                                             | no       | Secondary caption                                           |
+| `x`, `y`, `width`, `height`        | number                                                                                                                                                                                                                             | yes      | Position and size in percentage of the 100x100 diagram grid |
+| `accent`                           | `hot \| cold \| mixed \| neutral`                                                                                                                                                                                                  | no       | Accent and fill tone                                        |
+| `state_entity`                     | string                                                                                                                                                                                                                             | no       | Entity used to mark a component as active                   |
+| `metrics`                          | array                                                                                                                                                                                                                              | no       | Configurable metric list for tanks and any other component  |
+| `primary`, `secondary`, `tertiary` | object                                                                                                                                                                                                                             | no       | Entity bindings rendered inside the component               |
+| `rotation`                         | number                                                                                                                                                                                                                             | no       | Optional rotation in degrees                                |
 
-### Binding fields
+### Metric / binding fields
 
 | Field                 | Type   | Required | Description                                   |
 | --------------------- | ------ | -------- | --------------------------------------------- |
@@ -211,17 +240,19 @@ annotations:
 
 ## Editor
 
-The built-in card editor is intentionally compact:
+The built-in card editor now covers common layout work without raw JSON:
 
 - It safely edits common options such as title, language, theme, aspect ratio and legend/animation toggles.
-- It can load preset schemas.
-- It exposes the advanced diagram schema as JSON and only emits valid configurations.
+- It can load preset schemas for heat pump, oil, gas, pellet and logwood plus pellet systems.
+- It provides form-based editing for components, storage metrics and pipe connections.
+- It keeps advanced JSON available only as a fallback for edge cases.
 
 This keeps the editor practical for Home Assistant while preserving the full flexibility of YAML.
 
 ## Performance notes
 
 - The card tracks only entities referenced by components, connections, annotations and badges.
+- Storage metrics are resolved and tracked only from the configured `metrics` list.
 - `shouldUpdate()` compares a compact signature of relevant entities to avoid unnecessary re-renders during unrelated Home Assistant updates.
 - Rendering is split into reusable helpers and keeps calculations lightweight.
 

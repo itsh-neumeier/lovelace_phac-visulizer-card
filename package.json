@@ -1,6 +1,6 @@
 {
   "name": "lovelace_phac-visulizer-card",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "private": false,
   "description": "Production-ready HACS Lovelace card for animated SHK system schematics and fluid flow visualization.",
   "type": "module",

@@ -8,6 +8,7 @@ import { localize } from "./localization";
 import { getPresetDefinition, getPresetStub } from "./presets";
 import type {
   ComponentConfig,
+  ComponentMetricConfig,
   ConnectionConfig,
   DiagramAnnotation,
   DiagramPoint,
@@ -149,6 +150,23 @@ const validateBinding = (
   };
 };
 
+const validateMetric = (
+  value: unknown,
+  index: number,
+  label: string,
+): ComponentMetricConfig => {
+  const binding = validateBinding(value, `${label}[${index}]`);
+
+  if (!binding?.label) {
+    throw new Error(`${label}[${index}].label is required.`);
+  }
+
+  return {
+    ...binding,
+    label: binding.label,
+  };
+};
+
 const validateFlowBinding = (
   value: unknown,
   label: string,
@@ -191,8 +209,16 @@ const validateComponent = (value: unknown, index: number): ComponentConfig => {
         "solar",
         "heat_pump",
         "boiler",
+        "oil_boiler",
+        "gas_boiler",
+        "pellet_boiler",
+        "log_boiler",
         "radiator",
+        "underfloor",
         "manifold",
+        "hydraulic_separator",
+        "freshwater_station",
+        "chimney",
         "pump",
         "valve",
         "block",
@@ -221,6 +247,12 @@ const validateComponent = (value: unknown, index: number): ComponentConfig => {
     state_entity: asString(
       component.state_entity,
       `components[${index}].state_entity`,
+    ),
+    metrics: ensureArray(
+      component.metrics,
+      `components[${index}].metrics`,
+      (item, metricIndex) =>
+        validateMetric(item, metricIndex, `components[${index}].metrics`),
     ),
     primary: validateBinding(component.primary, `components[${index}].primary`),
     secondary: validateBinding(
@@ -340,7 +372,15 @@ export const normalizeConfig = (
   const preset = validateEnum(
     rawConfig.preset,
     "preset",
-    ["heat_pump_hybrid", "buffer_core", "custom"] as const,
+    [
+      "heat_pump_hybrid",
+      "buffer_core",
+      "oil_boiler_classic",
+      "gas_condensing",
+      "pellet_buffer",
+      "logwood_pellet_hybrid",
+      "custom",
+    ] as const,
     DEFAULT_PRESET,
   );
   const presetDefinition =
@@ -647,6 +687,9 @@ export const collectTrackedEntities = (
     collectBinding(component.primary, entities);
     collectBinding(component.secondary, entities);
     collectBinding(component.tertiary, entities);
+    for (const metric of component.metrics ?? []) {
+      collectBinding(metric, entities);
+    }
   }
 
   for (const connection of config.connections) {

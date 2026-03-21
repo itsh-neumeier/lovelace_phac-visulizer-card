@@ -60,6 +60,72 @@ describe("normalizeConfig", () => {
     expect(parsed.preset).toBe("custom");
     expect(parsed.components?.[0]?.id).toBe("tank");
   });
+
+  it("supports biomass and fossil-fuel presets", () => {
+    const pelletConfig = normalizeConfig({
+      type: "custom:phac-visulizer-card",
+      preset: "pellet_buffer",
+    });
+    const hybridConfig = normalizeConfig({
+      type: "custom:phac-visulizer-card",
+      preset: "logwood_pellet_hybrid",
+    });
+
+    expect(
+      pelletConfig.components.some(
+        (component) => component.kind === "pellet_boiler",
+      ),
+    ).toBe(true);
+    expect(
+      hybridConfig.components.some(
+        (component) => component.kind === "log_boiler",
+      ),
+    ).toBe(true);
+  });
+
+  it("accepts configurable storage metrics arrays", () => {
+    const config = normalizeConfig({
+      type: "custom:phac-visulizer-card",
+      preset: "custom",
+      components: [
+        {
+          id: "buffer",
+          kind: "tank",
+          label: "Buffer",
+          x: 20,
+          y: 10,
+          width: 18,
+          height: 44,
+          metrics: [
+            {
+              entity: "sensor.buffer_top_temp",
+              label: "Top",
+              precision: 1,
+              unit: "degC",
+            },
+            {
+              entity: "sensor.buffer_charge_level",
+              label: "Charge",
+              precision: 0,
+              unit: "%",
+            },
+          ],
+        },
+      ],
+      connections: [
+        {
+          id: "line",
+          points: [
+            { x: 10, y: 20 },
+            { x: 20, y: 20 },
+          ],
+        },
+      ],
+    });
+
+    expect(config.components[0].metrics).toHaveLength(2);
+    expect(config.components[0].metrics?.[1]?.label).toBe("Charge");
+  });
 });
 
 describe("buildEntitySignature", () => {

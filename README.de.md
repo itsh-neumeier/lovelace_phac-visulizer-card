@@ -9,10 +9,13 @@ Produktionsreife HACS Lovelace Custom Card zur Visualisierung von SHK/HKLS-Anlag
 - Native Home Assistant Lovelace Custom Card auf Basis von Lit und TypeScript
 - HACS-kompatible Repository-Struktur mit reproduzierbarem `dist/`-Build
 - Animierte heisse, kalte, gemischte und Hilfskreise mit effizienten, zustandsgetriebenen Updates
-- Presets fuer den Schnellstart plus vollstaendig anpassbares JSON-/YAML-Schema fuer Komponenten, Leitungen, Annotationen und Header-Badges
+- Presets fuer den Schnellstart plus vollstaendig anpassbares YAML-Schema fuer Komponenten, Leitungen, Annotationen und Header-Badges
+- Erweitertes SHK-Komponentenspektrum fuer Waermepumpe, Oelkessel, Gas-Brennwert, Pelletkessel, Scheitholzkessel, Fussbodenheizung, hydraulische Weiche, Frischwasserstation und Kaminpfad
+- Frei konfigurierbare Speicher-Messpunkte, damit nur die benoetigten Werte angezeigt werden, z. B. oben/unten oder oben/mitte/unten plus Ladezustand in %
 - Sichere Konfigurationsvalidierung in `setConfig()` und identische Validierung im Editor
+- Formularbasierter Editor fuer Komponenten, Speicher-Messpunkte und Leitungen; JSON ist nur noch Fallback fuer Spezialfaelle
 - Responsives Verhalten fuer Desktop, Tablet und Mobile
-- Light- und Dark-Mode-Unterstuetzung mit bewusst gestalteter Anlagenoptik
+- Light- und Dark-Mode-Unterstuetzung mit staerkerer Anlehnung an Home-Assistant-Theme-Variablen
 - Freundliche Behandlung fuer fehlende Entities, `unknown` und `unavailable`
 - Englische und deutsche Dokumentation
 
@@ -70,6 +73,24 @@ background_style: grid
 aspect_ratio: 4 / 3
 ```
 
+### Pellet + Puffer
+
+```yaml
+type: custom:phac-visulizer-card
+title: Pelletanlage
+preset: pellet_buffer
+theme_mode: auto
+```
+
+### Scheitholz + Pellet Hybrid
+
+```yaml
+type: custom:phac-visulizer-card
+title: Biomasse-Hybridanlage
+preset: logwood_pellet_hybrid
+background_style: aurora
+```
+
 ### Eigenes Schema
 
 ```yaml
@@ -86,16 +107,23 @@ components:
     width: 18
     height: 52
     accent: mixed
-    primary:
-      entity: sensor.buffer_top_temp
-      label: Oben
-      precision: 1
-      unit: degC
-    secondary:
-      entity: sensor.buffer_bottom_temp
-      label: Unten
-      precision: 1
-      unit: degC
+    metrics:
+      - entity: sensor.buffer_top_temp
+        label: Oben
+        precision: 1
+        unit: degC
+      - entity: sensor.buffer_mid_temp
+        label: Mitte
+        precision: 1
+        unit: degC
+      - entity: sensor.buffer_bottom_temp
+        label: Unten
+        precision: 1
+        unit: degC
+      - entity: sensor.buffer_charge_level
+        label: Ladung
+        precision: 0
+        unit: "%"
   - id: generator
     kind: block
     label: Waermequelle
@@ -150,38 +178,39 @@ annotations:
 
 ## Konfigurationsreferenz
 
-| Option             | Typ                                         | Default            | Beschreibung                                                        |
-| ------------------ | ------------------------------------------- | ------------------ | ------------------------------------------------------------------- |
-| `title`            | string                                      | Preset-Titel       | Ueberschrift der Card                                               |
-| `subtitle`         | string                                      | Preset-Untertitel  | Zweite Ueberschrift                                                 |
-| `language`         | `system \| en \| de`                        | `system`           | UI-Sprache fuer eingebaute Labels und Fehler                        |
-| `theme_mode`       | `auto \| light \| dark`                     | `auto`             | Hell/Dunkel erzwingen oder System folgen                            |
-| `background_style` | `aurora \| grid \| flat`                    | `aurora`           | Hintergrundstil                                                     |
-| `aspect_ratio`     | string                                      | `16 / 9`           | CSS-Seitenverhaeltnis der Diagrammflaeche                           |
-| `min_card_height`  | number                                      | `420`              | Mindesthoehe in Pixeln                                              |
-| `show_legend`      | boolean                                     | `true`             | Legendenzeile anzeigen                                              |
-| `flow_animation`   | boolean                                     | `true`             | Animierte Leitungs-Traces aktivieren                                |
-| `preset`           | `heat_pump_hybrid \| buffer_core \| custom` | `heat_pump_hybrid` | Fertiges Layout laden oder eigenes Schema verwenden                 |
-| `components`       | array                                       | Preset/Default     | Diagrammkomponenten wie Speicher, Solarfeld, Bloecke oder Heizkreis |
-| `connections`      | array                                       | Preset/Default     | SVG-Leitungen mit optionalen Live-Werten und Flow-Aktivierung       |
-| `annotations`      | array                                       | `[]`               | Freie Labels oder zusaetzliche Sensorhinweise                       |
-| `header_badges`    | array                                       | Preset/Default     | Kompakte KPI-Badges im Header                                       |
+| Option             | Typ                                                                                                                           | Default            | Beschreibung                                                        |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------- | ------------------ | ------------------------------------------------------------------- |
+| `title`            | string                                                                                                                        | Preset-Titel       | Ueberschrift der Card                                               |
+| `subtitle`         | string                                                                                                                        | Preset-Untertitel  | Zweite Ueberschrift                                                 |
+| `language`         | `system \| en \| de`                                                                                                          | `system`           | UI-Sprache fuer eingebaute Labels und Fehler                        |
+| `theme_mode`       | `auto \| light \| dark`                                                                                                       | `auto`             | Hell/Dunkel erzwingen oder System folgen                            |
+| `background_style` | `aurora \| grid \| flat`                                                                                                      | `aurora`           | Hintergrundstil                                                     |
+| `aspect_ratio`     | string                                                                                                                        | `16 / 9`           | CSS-Seitenverhaeltnis der Diagrammflaeche                           |
+| `min_card_height`  | number                                                                                                                        | `420`              | Mindesthoehe in Pixeln                                              |
+| `show_legend`      | boolean                                                                                                                       | `true`             | Legendenzeile anzeigen                                              |
+| `flow_animation`   | boolean                                                                                                                       | `true`             | Animierte Leitungs-Traces aktivieren                                |
+| `preset`           | `heat_pump_hybrid \| buffer_core \| oil_boiler_classic \| gas_condensing \| pellet_buffer \| logwood_pellet_hybrid \| custom` | `heat_pump_hybrid` | Fertiges Layout laden oder eigenes Schema verwenden                 |
+| `components`       | array                                                                                                                         | Preset/Default     | Diagrammkomponenten wie Speicher, Solarfeld, Bloecke oder Heizkreis |
+| `connections`      | array                                                                                                                         | Preset/Default     | SVG-Leitungen mit optionalen Live-Werten und Flow-Aktivierung       |
+| `annotations`      | array                                                                                                                         | `[]`               | Freie Labels oder zusaetzliche Sensorhinweise                       |
+| `header_badges`    | array                                                                                                                         | Preset/Default     | Kompakte KPI-Badges im Header                                       |
 
 ### Komponentenfelder
 
-| Feld                               | Typ                                                                                               | Pflicht | Beschreibung                                                   |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------- | ------- | -------------------------------------------------------------- |
-| `id`                               | string                                                                                            | ja      | Eindeutige Kennung                                             |
-| `kind`                             | `tank`, `solar`, `heat_pump`, `boiler`, `radiator`, `manifold`, `pump`, `valve`, `block`, `label` | ja      | Visualisierungstyp                                             |
-| `label`                            | string                                                                                            | ja      | Primare Beschriftung                                           |
-| `subtitle`                         | string                                                                                            | nein    | Sekundaere Beschriftung                                        |
-| `x`, `y`, `width`, `height`        | number                                                                                            | ja      | Position und Groesse in Prozent auf dem 100x100-Diagrammraster |
-| `accent`                           | `hot \| cold \| mixed \| neutral`                                                                 | nein    | Akzent- und Fuellfarbe                                         |
-| `state_entity`                     | string                                                                                            | nein    | Entity zur Aktiv-Markierung einer Komponente                   |
-| `primary`, `secondary`, `tertiary` | object                                                                                            | nein    | Entity-Bindings im Inneren der Komponente                      |
-| `rotation`                         | number                                                                                            | nein    | Optionale Rotation in Grad                                     |
+| Feld                               | Typ                                                                                                                                                                                                                                | Pflicht | Beschreibung                                                             |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ------------------------------------------------------------------------ |
+| `id`                               | string                                                                                                                                                                                                                             | ja      | Eindeutige Kennung                                                       |
+| `kind`                             | `tank`, `solar`, `heat_pump`, `boiler`, `oil_boiler`, `gas_boiler`, `pellet_boiler`, `log_boiler`, `radiator`, `underfloor`, `manifold`, `hydraulic_separator`, `freshwater_station`, `chimney`, `pump`, `valve`, `block`, `label` | ja      | Visualisierungstyp                                                       |
+| `label`                            | string                                                                                                                                                                                                                             | ja      | Primare Beschriftung                                                     |
+| `subtitle`                         | string                                                                                                                                                                                                                             | nein    | Sekundaere Beschriftung                                                  |
+| `x`, `y`, `width`, `height`        | number                                                                                                                                                                                                                             | ja      | Position und Groesse in Prozent auf dem 100x100-Diagrammraster           |
+| `accent`                           | `hot \| cold \| mixed \| neutral`                                                                                                                                                                                                  | nein    | Akzent- und Fuellfarbe                                                   |
+| `state_entity`                     | string                                                                                                                                                                                                                             | nein    | Entity zur Aktiv-Markierung einer Komponente                             |
+| `metrics`                          | array                                                                                                                                                                                                                              | nein    | Frei konfigurierbare Messpunktliste fuer Speicher und andere Komponenten |
+| `primary`, `secondary`, `tertiary` | object                                                                                                                                                                                                                             | nein    | Entity-Bindings im Inneren der Komponente                                |
+| `rotation`                         | number                                                                                                                                                                                                                             | nein    | Optionale Rotation in Grad                                               |
 
-### Binding-Felder
+### Messpunkt-/Binding-Felder
 
 | Feld                  | Typ    | Pflicht | Beschreibung                                   |
 | --------------------- | ------ | ------- | ---------------------------------------------- |
@@ -211,17 +240,19 @@ annotations:
 
 ## Editor
 
-Der eingebaute Card-Editor bleibt bewusst kompakt:
+Der eingebaute Card-Editor deckt typische Layout-Arbeit jetzt ohne JSON ab:
 
 - Er bearbeitet sicher die gaengigen Optionen wie Titel, Sprache, Theme, Seitenverhaeltnis und Legend-/Animationsschalter.
-- Er kann Preset-Schemas laden.
-- Das erweiterte Diagramm-Schema steht als JSON zur Verfuegung und wird nur bei gueltiger Konfiguration gespeichert.
+- Er kann Preset-Schemas fuer Waermepumpe, Oel, Gas, Pellet und Scheitholz plus Pellet laden.
+- Er bietet Formular-Editoren fuer Komponenten, Speicher-Messpunkte und Leitungen.
+- Das erweiterte Diagramm-Schema bleibt nur als Fallback fuer Spezialfaelle sichtbar.
 
 So bleibt der Editor in Home Assistant nutzbar, ohne die volle Flexibilitaet von YAML einzuschraenken.
 
 ## Performance-Hinweise
 
 - Die Card verfolgt nur Entities, die von Komponenten, Leitungen, Annotationen und Badges genutzt werden.
+- Speicher-Messpunkte werden ausschliesslich aus der konfigurierten `metrics`-Liste gerendert und verfolgt.
 - `shouldUpdate()` vergleicht nur eine kompakte Signatur relevanter Entities und vermeidet so unnoetige Re-Renders bei fremden HA-Updates.
 - Das Rendering ist in wiederverwendbare Hilfsfunktionen aufgeteilt und haelt Berechnungen leichtgewichtig.
 

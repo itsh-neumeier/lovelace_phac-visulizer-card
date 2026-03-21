@@ -42,11 +42,6 @@ const isActiveState = (state: string | undefined): boolean =>
       )
     : false;
 
-const formatMetricLabel = (
-  binding: ComponentConfig["primary"],
-  fallback: string,
-): string => binding?.label ?? fallback;
-
 @customElement(CARD_ELEMENT_NAME)
 export class PhacVisulizerCard extends LitElement {
   public static styles = cardStyles;
@@ -284,40 +279,18 @@ export class PhacVisulizerCard extends LitElement {
   }
 
   private renderComponent(component: ComponentConfig) {
-    const primary = resolveBinding(
-      this.hass,
-      component.primary,
-      this._config?.language,
-    );
-    const secondary = resolveBinding(
-      this.hass,
-      component.secondary,
-      this._config?.language,
-    );
-    const tertiary = resolveBinding(
-      this.hass,
-      component.tertiary,
-      this._config?.language,
-    );
     const state = component.state_entity
       ? this.hass?.states[component.state_entity]?.state
       : undefined;
     const active = isActiveState(state);
-    const severity = [primary, secondary, tertiary].some(
-      (item) => item?.severity === "critical",
+    const metrics = this.getComponentMetrics(component);
+    const severity = metrics.some(
+      ([, resolved]) => resolved.severity === "critical",
     )
       ? "component-critical"
-      : [primary, secondary, tertiary].some(
-            (item) => item?.severity === "warning",
-          )
+      : metrics.some(([, resolved]) => resolved.severity === "warning")
         ? "component-warning"
         : "";
-
-    const metrics = [
-      [formatMetricLabel(component.primary, "Main"), primary],
-      [formatMetricLabel(component.secondary, "Secondary"), secondary],
-      [formatMetricLabel(component.tertiary, "Tertiary"), tertiary],
-    ].filter((entry): entry is [string, ResolvedBinding] => Boolean(entry[1]));
 
     return html`
       <div
@@ -366,6 +339,39 @@ export class PhacVisulizerCard extends LitElement {
           : nothing}
       </div>
     `;
+  }
+
+  private getComponentMetrics(
+    component: ComponentConfig,
+  ): Array<[string, ResolvedBinding]> {
+    if (component.metrics && component.metrics.length > 0) {
+      return component.metrics
+        .map(
+          (metric) =>
+            [
+              metric.label,
+              resolveBinding(this.hass, metric, this._config?.language),
+            ] as const,
+        )
+        .filter((entry): entry is [string, ResolvedBinding] =>
+          Boolean(entry[1]),
+        );
+    }
+
+    return [
+      [
+        component.primary?.label ?? "Main",
+        resolveBinding(this.hass, component.primary, this._config?.language),
+      ],
+      [
+        component.secondary?.label ?? "Secondary",
+        resolveBinding(this.hass, component.secondary, this._config?.language),
+      ],
+      [
+        component.tertiary?.label ?? "Tertiary",
+        resolveBinding(this.hass, component.tertiary, this._config?.language),
+      ],
+    ].filter((entry): entry is [string, ResolvedBinding] => Boolean(entry[1]));
   }
 
   private renderLegend() {

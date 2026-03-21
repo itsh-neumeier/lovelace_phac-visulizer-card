@@ -2,26 +2,50 @@ import { css } from "lit";
 
 export const cardStyles = css`
   :host {
-    --phac-hot: #ff6b4a;
-    --phac-cold: #36c4ff;
-    --phac-mixed: #9d5cff;
-    --phac-neutral: #8ea0b8;
-    --phac-surface: rgba(8, 14, 23, 0.84);
-    --phac-surface-strong: rgba(11, 18, 30, 0.94);
-    --phac-border: rgba(255, 255, 255, 0.12);
-    --phac-text-primary: #edf4ff;
-    --phac-text-secondary: rgba(225, 236, 255, 0.7);
+    --phac-hot: var(
+      --state-climate-heat-color,
+      var(--state-icon-active-color, #ff6b4a)
+    );
+    --phac-cold: var(--blue-color, #36c4ff);
+    --phac-mixed: var(--purple-color, #9d5cff);
+    --phac-neutral: var(--secondary-text-color, #8ea0b8);
+    --phac-surface: color-mix(
+      in srgb,
+      var(--ha-card-background, var(--card-background-color, #111827)) 82%,
+      transparent
+    );
+    --phac-surface-strong: color-mix(
+      in srgb,
+      var(--ha-card-background, var(--card-background-color, #111827)) 94%,
+      black 6%
+    );
+    --phac-border: color-mix(
+      in srgb,
+      var(--divider-color, rgba(255, 255, 255, 0.12)) 70%,
+      transparent
+    );
+    --phac-text-primary: var(--primary-text-color, #edf4ff);
+    --phac-text-secondary: var(
+      --secondary-text-color,
+      rgba(225, 236, 255, 0.7)
+    );
     --phac-font-family:
-      "Segoe UI Variable", "Avenir Next", "Trebuchet MS", sans-serif;
+      var(--paper-font-body1_-_font-family, "Segoe UI Variable"), "Avenir Next",
+      "Trebuchet MS", sans-serif;
     display: block;
   }
 
   :host([theme-mode="light"]) {
-    --phac-surface: rgba(240, 245, 252, 0.92);
-    --phac-surface-strong: rgba(252, 254, 255, 0.96);
-    --phac-border: rgba(10, 20, 40, 0.08);
-    --phac-text-primary: #16263d;
-    --phac-text-secondary: rgba(22, 38, 61, 0.66);
+    --phac-surface: color-mix(
+      in srgb,
+      var(--ha-card-background, var(--card-background-color, #ffffff)) 92%,
+      white 8%
+    );
+    --phac-surface-strong: color-mix(
+      in srgb,
+      var(--ha-card-background, var(--card-background-color, #ffffff)) 96%,
+      white 4%
+    );
   }
 
   ha-card {
@@ -30,45 +54,66 @@ export const cardStyles = css`
     background:
       radial-gradient(
         circle at 12% 18%,
-        rgba(255, 113, 74, 0.18),
+        color-mix(in srgb, var(--phac-hot) 24%, transparent),
         transparent 28%
       ),
       radial-gradient(
         circle at 84% 14%,
-        rgba(54, 196, 255, 0.18),
+        color-mix(in srgb, var(--phac-cold) 24%, transparent),
         transparent 30%
       ),
       radial-gradient(
         circle at 50% 80%,
-        rgba(157, 92, 255, 0.16),
+        color-mix(in srgb, var(--phac-mixed) 20%, transparent),
         transparent 30%
       ),
-      linear-gradient(155deg, rgba(8, 14, 23, 0.98), rgba(17, 26, 41, 0.92));
+      linear-gradient(
+        155deg,
+        color-mix(
+          in srgb,
+          var(--ha-card-background, var(--card-background-color, #101924)) 72%,
+          black 28%
+        ),
+        color-mix(
+          in srgb,
+          var(--ha-card-background, var(--card-background-color, #101924)) 82%,
+          black 18%
+        )
+      );
     color: var(--phac-text-primary);
     font-family: var(--phac-font-family);
+    box-shadow: var(--ha-card-box-shadow, none);
   }
 
   .theme-light ha-card {
     background:
       radial-gradient(
         circle at 12% 18%,
-        rgba(255, 113, 74, 0.12),
+        color-mix(in srgb, var(--phac-hot) 14%, transparent),
         transparent 28%
       ),
       radial-gradient(
         circle at 84% 14%,
-        rgba(54, 196, 255, 0.12),
+        color-mix(in srgb, var(--phac-cold) 14%, transparent),
         transparent 30%
       ),
       radial-gradient(
         circle at 50% 80%,
-        rgba(157, 92, 255, 0.09),
+        color-mix(in srgb, var(--phac-mixed) 12%, transparent),
         transparent 30%
       ),
       linear-gradient(
         155deg,
-        rgba(240, 245, 252, 0.98),
-        rgba(227, 236, 247, 0.92)
+        color-mix(
+          in srgb,
+          var(--ha-card-background, var(--card-background-color, #ffffff)) 95%,
+          white 5%
+        ),
+        color-mix(
+          in srgb,
+          var(--ha-card-background, var(--card-background-color, #ffffff)) 88%,
+          var(--primary-background-color, #edf3fa) 12%
+        )
       );
   }
 
@@ -134,11 +179,12 @@ export const cardStyles = css`
     border-radius: 14px;
     background: linear-gradient(
       180deg,
-      rgba(255, 255, 255, 0.08),
-      rgba(255, 255, 255, 0.03)
+      color-mix(in srgb, var(--phac-text-primary) 7%, transparent),
+      color-mix(in srgb, var(--phac-text-primary) 3%, transparent)
     );
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    border: 1px solid color-mix(in srgb, var(--phac-border) 85%, transparent);
+    box-shadow: inset 0 1px 0
+      color-mix(in srgb, var(--phac-text-primary) 5%, transparent);
   }
 
   .badge-label {
@@ -162,8 +208,8 @@ export const cardStyles = css`
     border: 1px solid rgba(255, 255, 255, 0.08);
     background: linear-gradient(
       180deg,
-      rgba(10, 17, 28, 0.55),
-      rgba(12, 18, 28, 0.8)
+      color-mix(in srgb, var(--phac-surface-strong) 72%, transparent),
+      color-mix(in srgb, var(--phac-surface-strong) 92%, transparent)
     );
   }
 
@@ -257,14 +303,14 @@ export const cardStyles = css`
     background:
       linear-gradient(
         180deg,
-        rgba(255, 255, 255, 0.12),
-        rgba(255, 255, 255, 0.04)
+        color-mix(in srgb, var(--phac-text-primary) 8%, transparent),
+        color-mix(in srgb, var(--phac-text-primary) 3%, transparent)
       ),
       var(--phac-surface);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid color-mix(in srgb, var(--phac-border) 85%, transparent);
     box-shadow:
       0 16px 30px rgba(0, 0, 0, 0.18),
-      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      inset 0 1px 0 color-mix(in srgb, var(--phac-text-primary) 6%, transparent);
     overflow: hidden;
   }
 
@@ -309,6 +355,27 @@ export const cardStyles = css`
     opacity: 0.55;
   }
 
+  .component.kind-underfloor::after {
+    content: "";
+    position: absolute;
+    inset: 20% 14%;
+    border-radius: 16px;
+    background:
+      repeating-linear-gradient(
+        0deg,
+        transparent 0,
+        transparent 12%,
+        color-mix(in srgb, var(--tone-color) 68%, white) 12%,
+        color-mix(in srgb, var(--tone-color) 68%, white) 16%
+      ),
+      linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--tone-color) 26%, transparent),
+        transparent
+      );
+    opacity: 0.5;
+  }
+
   .component.kind-heat_pump::after {
     content: "";
     position: absolute;
@@ -339,8 +406,111 @@ export const cardStyles = css`
     opacity: 0.56;
   }
 
+  .component.kind-oil_boiler::after,
+  .component.kind-gas_boiler::after,
+  .component.kind-pellet_boiler::after,
+  .component.kind-log_boiler::after {
+    content: "";
+    position: absolute;
+    inset: 18%;
+    border-radius: 12px;
+    border: 1px solid
+      color-mix(in srgb, var(--phac-text-primary) 14%, transparent);
+    opacity: 0.7;
+  }
+
+  .component.kind-oil_boiler::before,
+  .component.kind-gas_boiler::before,
+  .component.kind-pellet_boiler::before,
+  .component.kind-log_boiler::before {
+    height: 46%;
+  }
+
+  .component.kind-oil_boiler::after {
+    background:
+      radial-gradient(
+        circle at 30% 35%,
+        color-mix(in srgb, var(--tone-color) 42%, transparent) 0 18%,
+        transparent 19%
+      ),
+      linear-gradient(
+        90deg,
+        transparent 0 58%,
+        color-mix(in srgb, var(--tone-color) 70%, white) 58% 64%,
+        transparent 64% 100%
+      );
+  }
+
+  .component.kind-gas_boiler::after {
+    background:
+      radial-gradient(
+        circle at 32% 34%,
+        color-mix(in srgb, var(--tone-color) 52%, transparent) 0 17%,
+        transparent 18%
+      ),
+      radial-gradient(
+        circle at 65% 34%,
+        color-mix(in srgb, var(--phac-cold) 40%, transparent) 0 10%,
+        transparent 11%
+      ),
+      linear-gradient(
+        180deg,
+        transparent 0 58%,
+        color-mix(in srgb, var(--tone-color) 60%, transparent) 58% 64%,
+        transparent 64% 100%
+      );
+  }
+
+  .component.kind-pellet_boiler::after {
+    background:
+      radial-gradient(
+        circle at 32% 34%,
+        color-mix(in srgb, #d9b36c 72%, transparent) 0 8%,
+        transparent 9%
+      ),
+      radial-gradient(
+        circle at 50% 34%,
+        color-mix(in srgb, #d9b36c 72%, transparent) 0 8%,
+        transparent 9%
+      ),
+      radial-gradient(
+        circle at 68% 34%,
+        color-mix(in srgb, #d9b36c 72%, transparent) 0 8%,
+        transparent 9%
+      ),
+      linear-gradient(
+        180deg,
+        transparent 0 54%,
+        color-mix(in srgb, var(--tone-color) 60%, transparent) 54% 60%,
+        transparent 60% 100%
+      );
+  }
+
+  .component.kind-log_boiler::after {
+    background:
+      linear-gradient(
+        45deg,
+        transparent 0 42%,
+        color-mix(in srgb, #9a6234 80%, transparent) 42% 48%,
+        transparent 48% 100%
+      ),
+      linear-gradient(
+        -45deg,
+        transparent 0 42%,
+        color-mix(in srgb, #9a6234 80%, transparent) 42% 48%,
+        transparent 48% 100%
+      ),
+      radial-gradient(
+        circle at center,
+        color-mix(in srgb, var(--tone-color) 44%, transparent) 0 18%,
+        transparent 19%
+      );
+  }
+
   .component.kind-manifold::after,
   .component.kind-boiler::after,
+  .component.kind-hydraulic_separator::after,
+  .component.kind-freshwater_station::after,
   .component.kind-block::after {
     content: "";
     position: absolute;
@@ -348,6 +518,58 @@ export const cardStyles = css`
     border-radius: 12px;
     border: 1px solid rgba(255, 255, 255, 0.14);
     opacity: 0.5;
+  }
+
+  .component.kind-hydraulic_separator {
+    border-radius: 28px;
+  }
+
+  .component.kind-hydraulic_separator::after {
+    inset: 10% 34%;
+    border-radius: 999px;
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--tone-color) 55%, transparent),
+      color-mix(in srgb, var(--phac-cold) 32%, transparent)
+    );
+  }
+
+  .component.kind-freshwater_station::after {
+    background:
+      linear-gradient(
+        90deg,
+        transparent 0 32%,
+        color-mix(in srgb, var(--tone-color) 64%, transparent) 32% 38%,
+        transparent 38% 100%
+      ),
+      linear-gradient(
+        180deg,
+        transparent 0 40%,
+        color-mix(in srgb, var(--phac-cold) 46%, transparent) 40% 46%,
+        transparent 46% 100%
+      ),
+      radial-gradient(
+        circle at 68% 64%,
+        color-mix(in srgb, var(--tone-color) 48%, transparent) 0 16%,
+        transparent 17%
+      );
+  }
+
+  .component.kind-chimney {
+    border-radius: 18px 18px 10px 10px;
+  }
+
+  .component.kind-chimney::after {
+    content: "";
+    position: absolute;
+    inset: 14% 30%;
+    border-radius: 10px 10px 0 0;
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--tone-color) 24%, transparent),
+      color-mix(in srgb, var(--phac-neutral) 64%, transparent)
+    );
+    opacity: 0.55;
   }
 
   .component.kind-label {
@@ -475,6 +697,51 @@ export const cardStyles = css`
     display: grid;
     gap: 12px;
     grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  }
+
+  .builder-section {
+    display: grid;
+    gap: 12px;
+    padding: 14px;
+    border-radius: 18px;
+    border: 1px solid color-mix(in srgb, var(--phac-border) 85%, transparent);
+    background: color-mix(in srgb, var(--phac-surface) 92%, transparent);
+  }
+
+  .builder-header,
+  .builder-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .builder-title,
+  .subsection-title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--phac-text-primary);
+  }
+
+  .builder-card,
+  .builder-subcard {
+    display: grid;
+    gap: 10px;
+    padding: 12px;
+    border-radius: 14px;
+    border: 1px solid color-mix(in srgb, var(--phac-border) 72%, transparent);
+    background: color-mix(in srgb, var(--phac-surface-strong) 88%, transparent);
+  }
+
+  .inline-grid {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  }
+
+  .field-span {
+    grid-column: 1 / -1;
   }
 
   .field {
