@@ -1,0 +1,48 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify quality gates
+        run: npm run check
+
+      - name: Build release assets
+        run: |
+          npm run build
+          cp hacs.json dist/hacs.json
+          cp README.md dist/README.md
+          cp README.de.md dist/README.de.md
+          cp CHANGELOG.md dist/CHANGELOG.md
+          cp LICENSE dist/LICENSE
+          cd dist
+          zip -r ../phac-visulizer-card-${{ github.ref_name }}.zip .
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            dist/lovelace_phac-visulizer-card.js
+            phac-visulizer-card-${{ github.ref_name }}.zip
