@@ -1,6 +1,6 @@
 import type { PresetId } from "./types";
 
-export const CARD_VERSION = "0.2.0";
+export const CARD_VERSION = "0.3.0";
 export const CARD_NAME = "PHAC Visulizer";
 export const CARD_DESCRIPTION =
   "Animated SHK/HVAC process schematic card for Home Assistant";

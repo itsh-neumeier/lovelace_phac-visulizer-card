@@ -1,6 +1,6 @@
 {
   "name": "lovelace_phac-visulizer-card",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": false,
   "description": "Production-ready HACS Lovelace card for animated SHK system schematics and fluid flow visualization.",
   "type": "module",
@@ -36,7 +36,10 @@
   ],
   "scripts": {
     "clean": "node -e \"import('node:fs').then(fs=>fs.rmSync('dist',{recursive:true,force:true}))\"",
-    "build": "vite build",
+    "build:card": "vite build --config vite.card.config.ts",
+    "build:designer": "vite build --config vite.designer.config.ts",
+    "build": "npm run build:card && npm run build:designer",
+    "dev:designer": "vite --config vite.designer.config.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "format": "prettier --write .",

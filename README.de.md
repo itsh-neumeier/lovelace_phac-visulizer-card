@@ -14,6 +14,7 @@ Produktionsreife HACS Lovelace Custom Card zur Visualisierung von SHK/HKLS-Anlag
 - Frei konfigurierbare Speicher-Messpunkte, damit nur die benoetigten Werte angezeigt werden, z. B. oben/unten oder oben/mitte/unten plus Ladezustand in %
 - Sichere Konfigurationsvalidierung in `setConfig()` und identische Validierung im Editor
 - Formularbasierter Editor fuer Komponenten, Speicher-Messpunkte und Leitungen; JSON ist nur noch Fallback fuer Spezialfaelle
+- Eigenstaendige visuelle Designer-Web-App mit Drag-and-drop, HA-Entity-Laden und Export nach YAML/JSON
 - Responsives Verhalten fuer Desktop, Tablet und Mobile
 - Light- und Dark-Mode-Unterstuetzung mit staerkerer Anlehnung an Home-Assistant-Theme-Variablen
 - Freundliche Behandlung fuer fehlende Entities, `unknown` und `unavailable`
@@ -46,6 +47,24 @@ type: module
 ```
 
 4. Home Assistant neu starten.
+
+### Standalone-Designer in Home Assistant hosten
+
+Im Repository ist jetzt zusaetzlich ein eigenstaendiger Designer unter `dist/designer/` enthalten.
+
+Du kannst ihn in Home Assistant hosten, indem du den gebauten Designer-Ordner nach
+
+```text
+/config/www/phac-visulizer-designer/
+```
+
+kopierst und dann diese URL aufrufst:
+
+```text
+/local/phac-visulizer-designer/index.html
+```
+
+Wenn der Designer innerhalb derselben Home-Assistant-Instanz geoeffnet wird, funktioniert das Laden der Entities in vielen Faellen direkt. Fuer externe Nutzung kann im Designer alternativ ein Long-Lived-Token eingetragen werden.
 
 ## Schnellstart
 
@@ -248,6 +267,23 @@ Der eingebaute Card-Editor deckt typische Layout-Arbeit jetzt ohne JSON ab:
 - Das erweiterte Diagramm-Schema bleibt nur als Fallback fuer Spezialfaelle sichtbar.
 
 So bleibt der Editor in Home Assistant nutzbar, ohne die volle Flexibilitaet von YAML einzuschraenken.
+
+## Visueller Designer
+
+Der standalone Designer ist fuer groessere Layouts und echtes Schemadesign gedacht:
+
+- Komponenten frei per Drag-and-drop auf einer offenen Canvas platzieren
+- Leitungen visuell zwischen Komponenten anlegen, mit automatischem orthogonalen Routing
+- Speicher-Messpunkte wie oben, mitte, unten und Ladung ohne JSON pflegen
+- Home-Assistant-Entities ueber die HA-API laden und direkt aus Inputs auswaehlen
+- Die echte Card live waehrend des Designs in einer Preview sehen
+- Fertige JSON- und YAML-Konfigurationen exportieren
+
+Build-Ausgabe:
+
+```text
+dist/designer/index.html
+```
 
 ## Performance-Hinweise
 

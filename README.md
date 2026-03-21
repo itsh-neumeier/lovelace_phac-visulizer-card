@@ -14,6 +14,7 @@ Production-ready HACS Lovelace custom card for visualizing SHK/HVAC system schem
 - Configurable storage metrics so tanks can show only the configured points, for example top and bottom or top, middle, bottom and charge %
 - Safe config validation in `setConfig()` and mirrored editor validation
 - Form-based editor for components, storage metrics and connections, with JSON kept as an advanced fallback
+- Standalone visual designer web app with drag-and-drop, HA entity loading and export to card YAML/JSON
 - Responsive desktop, tablet and mobile rendering
 - Light and dark mode support with stronger alignment to Home Assistant theme variables
 - Friendly handling for missing entities, `unknown` and `unavailable` states
@@ -46,6 +47,24 @@ type: module
 ```
 
 4. Restart Home Assistant.
+
+### Standalone designer hosting
+
+The repository now also ships a standalone designer web app in `dist/designer/`.
+
+You can host it in Home Assistant by copying the built designer folder to:
+
+```text
+/config/www/phac-visulizer-designer/
+```
+
+Then open:
+
+```text
+/local/phac-visulizer-designer/index.html
+```
+
+If you open it from within Home Assistant, loading entities from the same HA instance usually works without a long-lived token. For remote or standalone usage, you can provide a token in the designer UI.
 
 ## Quick start
 
@@ -248,6 +267,23 @@ The built-in card editor now covers common layout work without raw JSON:
 - It keeps advanced JSON available only as a fallback for edge cases.
 
 This keeps the editor practical for Home Assistant while preserving the full flexibility of YAML.
+
+## Visual designer
+
+The standalone designer is aimed at larger layouts and day-to-day schematic design:
+
+- Drag and drop components on a free canvas outside the Lovelace editor constraints.
+- Build connections visually between components with automatic orthogonal routing.
+- Edit storage metrics such as top, middle, bottom and charge percentage without JSON.
+- Load Home Assistant entities through the HA API and select them from inputs.
+- Preview the actual card live while you design.
+- Export ready-to-paste JSON and YAML card configurations.
+
+Build output:
+
+```text
+dist/designer/index.html
+```
 
 ## Performance notes
 

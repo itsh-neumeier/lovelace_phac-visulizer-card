@@ -6,6 +6,12 @@ import {
   normalizeConfig,
   parseSchemaJson,
 } from "../src/helpers";
+import {
+  buildCardConfigFromProject,
+  createComponent,
+  createEmptyProject,
+  toYaml,
+} from "../src/designer-helpers";
 
 describe("normalizeConfig", () => {
   it("hydrates the default preset and tracked entities", () => {
@@ -156,5 +162,41 @@ describe("buildEntitySignature", () => {
     );
 
     expect(before).not.toBe(after);
+  });
+});
+
+describe("designer helpers", () => {
+  it("builds a valid card config from a designer project", () => {
+    const source = createComponent("oil_boiler", 0);
+    const target = createComponent("tank", 1);
+    const project = {
+      ...createEmptyProject(),
+      components: [source, target],
+      links: [
+        {
+          id: "line_1",
+          from: source.id,
+          to: target.id,
+          medium: "hot" as const,
+          width: 1.2,
+        },
+      ],
+    };
+
+    const config = buildCardConfigFromProject(project);
+
+    expect(config.preset).toBe("custom");
+    expect(config.connections?.[0]?.points.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("serializes card config to yaml text", () => {
+    const yaml = toYaml({
+      type: "custom:phac-visulizer-card",
+      title: "Test",
+      components: [{ id: "a" }],
+    });
+
+    expect(yaml).toContain("type:");
+    expect(yaml).toContain("components:");
   });
 });
